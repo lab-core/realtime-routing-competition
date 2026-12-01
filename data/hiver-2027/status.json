@@ -1,10 +1,1 @@
-{
-  "updated": "2026-12-01T22:03:27+00:00",
-  "teams": {
-    "3": {
-      "team": "test-bilingue",
-      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJSTz2xaZXd4ZY5g/OXXaWJcb8rPoIl8UcGH7tNH/HKN mth6602-hiver-2027-team-3-read-only",
-      "access": "pending"
-    }
-  }
-}
+{"updated": null, "teams": {}}
