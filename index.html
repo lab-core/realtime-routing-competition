@@ -98,7 +98,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–');
-  const when = (iso) => (iso ? new Date(iso).toLocaleString('fr-CA') : '–');
+  const when = (iso) => (iso ? new Date(iso).toLocaleString('fr-CA', { dateStyle: 'long', timeStyle: 'short' }) : '–');
 
   async function load(path, fallback) {
     try {
