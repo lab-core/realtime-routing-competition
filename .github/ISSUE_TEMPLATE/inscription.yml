@@ -1,35 +1,36 @@
-name: Inscription d'équipe
-description: Inscrire une équipe à la compétition MTH6602
-title: "Inscription : "
+name: Inscription d'équipe / Team registration
+description: Inscrire une équipe à la compétition MTH6602 / Register a team for the MTH6602 competition
+title: "Inscription / Registration: "
 labels: ["inscription"]
 body:
   - type: markdown
     attributes:
       value: |
-        Une seule inscription par équipe, faite par un seul membre.
-        **N'indiquez ni nom, ni matricule, ni courriel** : cette issue est publique.
+        Une seule inscription par équipe, faite par un seul membre. **N'indiquez ni nom, ni matricule, ni courriel** : cette issue est publique.
+
+        One registration per team, made by a single member. **Do not enter any name, student ID or email**: this issue is public.
   - type: input
     id: pseudo
     attributes:
-      label: Pseudonyme d'équipe
-      description: 3 à 24 caractères parmi lettres, chiffres, « - » et « _ ». Il apparaît dans le classement.
+      label: Pseudonyme d'équipe / Team name
+      description: 3 à 24 caractères parmi lettres, chiffres, « - » et « _ » / 3 to 24 letters, digits, "-" or "_". Visible publiquement / Shown publicly.
       placeholder: les-taxis-fous
     validations:
       required: true
   - type: input
     id: repo
     attributes:
-      label: Dépôt privé de l'équipe
-      description: Sous la forme compte/depot. Le dépôt doit être privé et créé à partir de lab-core/realtime-routing.
+      label: Dépôt privé de l'équipe / Team's private repository
+      description: compte/depot, privé, créé à partir de lab-core/realtime-routing / account/repository, private, created from lab-core/realtime-routing.
       placeholder: mon-compte/mth6602-equipe
     validations:
       required: true
   - type: checkboxes
     id: engagements
     attributes:
-      label: Engagements
+      label: Engagements / Commitments
       options:
-        - label: Le dépôt est privé.
+        - label: Le dépôt est privé. / The repository is private.
           required: true
-        - label: J'ajouterai la clé de déploiement (lecture seule) affichée sur la page de l'équipe.
+        - label: J'ajouterai la clé de déploiement (lecture seule) affichée sur la page. / I will add the read-only deploy key shown on the page.
           required: true

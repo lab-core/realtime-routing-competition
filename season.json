@@ -1,17 +1,20 @@
 {
   "season": "hiver-2027",
   "title": "Hiver 2027",
+  "title_en": "Winter 2027",
   "registration_open": true,
   "deadline": "2027-04-15T23:59:00-04:00",
   "max_submissions_per_day": 1,
   "variants": [
     {
       "id": "A",
-      "description": "Problème de base"
+      "description": "Problème de base",
+      "description_en": "Base problem"
     },
     {
       "id": "B",
-      "description": "À définir"
+      "description": "À définir",
+      "description_en": "To be defined"
     }
   ],
   "archives": []

@@ -23,10 +23,17 @@
     font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
   h1 { font-size: 1.8rem; margin: 0 0 4px; }
   h2 { font-size: 1.25rem; margin: 40px 0 12px; }
   .sub { color: var(--muted); margin: 0 0 24px; }
   nav a { margin-right: 16px; color: var(--accent); text-decoration: none; font-weight: 600; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex: none; }
+  .lang button {
+    margin: 0; padding: 4px 10px; font-size: 0.85rem; border-radius: 0;
+    background: transparent; color: var(--muted);
+  }
+  .lang button[aria-pressed=true] { background: var(--accent); color: #fff; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
   .scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -57,52 +64,127 @@
 </head>
 <body>
 <main>
-  <h1>MTH6602 – Compétition de dispatch</h1>
-  <p class="sub">Polytechnique Montréal · <span id="season">…</span> · <span id="updated">chargement…</span></p>
+  <header>
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="sub">Polytechnique Montréal · <span id="season">…</span> · <span id="updated"></span></p>
+    </div>
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr">FR</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
   <p class="sub" id="archives"></p>
-  <nav><a href="#classement">Classement</a><a href="#equipes">Équipes</a><a href="#inscription">Inscription</a></nav>
+  <nav><a href="#classement" data-i18n="board"></a><a href="#equipes" data-i18n="teams"></a><a href="#inscription" data-i18n="register"></a></nav>
 
-  <h2 id="classement">Classement</h2>
-  <div class="card scroll"><div id="board" class="empty">Chargement…</div></div>
+  <h2 id="classement" data-i18n="board"></h2>
+  <div class="card scroll"><div id="board" class="empty"></div></div>
 
-  <h2 id="equipes">Équipes inscrites</h2>
-  <div class="card scroll"><div id="teams" class="empty">Chargement…</div></div>
+  <h2 id="equipes" data-i18n="teamsLong"></h2>
+  <div class="card scroll"><div id="teams" class="empty"></div></div>
 
-  <h2 id="inscription">Inscrire une équipe</h2>
+  <h2 id="inscription" data-i18n="registerLong"></h2>
   <div class="card" id="register">
-    <ol>
-      <li>Un membre crée un dépôt <strong>privé</strong> à partir de
-        <a href="https://github.com/lab-core/realtime-routing">lab-core/realtime-routing</a>
-        (« Use this template ») et y ajoute ses coéquipiers.</li>
-      <li>Il remplit le formulaire ci-dessous : une issue GitHub préremplie s'ouvre, il la soumet.</li>
-      <li>Dans 15 minutes au plus, la clé de déploiement de l'équipe apparaît dans le tableau
-        « Équipes inscrites ». Ajoutez-la dans <em>Settings → Deploy keys</em> du dépôt,
-        <strong>en lecture seule</strong>.</li>
-      <li>Pour soumettre : poussez un tag <code><span class="season-id">hiver-2027</span>-&lt;n&gt;</code>
-        (par exemple <code>git tag <span class="season-id">hiver-2027</span>-1 &amp;&amp; git push origin
-        <span class="season-id">hiver-2027</span>-1</code>). Seul le dossier
-        <code>competition/<span class="season-id">hiver-2027</span>/</code> est évalué,
-        <strong>une fois par jour au plus</strong> : la première nouvelle soumission vue dans la journée
-        (heure de Montréal). Une soumission compte si turing a vu son tag avant l'échéance.</li>
-    </ol>
+    <ol data-i18n="steps"></ol>
     <form id="form" novalidate>
-      <label for="pseudo">Pseudonyme d'équipe</label>
+      <label for="pseudo" data-i18n="pseudo"></label>
       <input id="pseudo" type="text" placeholder="les-taxis-fous" autocomplete="off">
-      <p class="hint">3 à 24 caractères : lettres, chiffres, « - », « _ ». Visible publiquement.</p>
-      <label for="repo">Dépôt privé de l'équipe</label>
-      <input id="repo" type="text" placeholder="mon-compte/mth6602-equipe" autocomplete="off">
-      <p class="hint">N'indiquez aucun nom, matricule ni courriel : l'issue est publique.</p>
-      <button type="submit">Ouvrir l'issue d'inscription</button>
+      <p class="hint" data-i18n="pseudoHint"></p>
+      <label for="repo" data-i18n="repo"></label>
+      <input id="repo" type="text" autocomplete="off">
+      <p class="hint" data-i18n="repoHint"></p>
+      <button type="submit" data-i18n="submit"></button>
       <div class="err" id="err"></div>
     </form>
   </div>
+  <p class="empty" id="closed" hidden></p>
 </main>
 <script>
   const REPO = 'lab-core/mth6602-leaderboard';
+  const TEMPLATE = 'https://github.com/lab-core/realtime-routing';
+
+  // Texts in both languages; {s} is replaced by the season identifier (e.g. hiver-2027).
+  const TEXT = {
+    fr: {
+      title: 'MTH6602 – Compétition de dispatch',
+      board: 'Classement', teams: 'Équipes', teamsLong: 'Équipes inscrites',
+      register: 'Inscription', registerLong: 'Inscrire une équipe',
+      steps: `<li>Un membre crée un dépôt <strong>privé</strong> à partir de
+          <a href="${TEMPLATE}">lab-core/realtime-routing</a> (« Use this template ») et y ajoute
+          ses coéquipiers.</li>
+        <li>Il remplit le formulaire ci-dessous : une issue GitHub préremplie s'ouvre, il la soumet.</li>
+        <li>Dans 15 minutes au plus, la clé de déploiement de l'équipe apparaît dans le tableau
+          « Équipes inscrites ». Ajoutez-la dans <em>Settings → Deploy keys</em> du dépôt,
+          <strong>en lecture seule</strong>.</li>
+        <li>Pour soumettre, poussez un tag <code>{s}-&lt;n&gt;</code>, par exemple
+          <code>git tag {s}-1 &amp;&amp; git push origin {s}-1</code>. Seul le dossier
+          <code>competition/{s}/</code> est évalué, <strong>une fois par jour au plus</strong> : la
+          première nouvelle soumission vue dans la journée (heure de Montréal). Une soumission compte
+          si turing a vu son tag avant l'échéance.</li>`,
+      pseudo: "Pseudonyme d'équipe",
+      pseudoHint: '3 à 24 caractères : lettres, chiffres, « - », « _ ». Visible publiquement.',
+      repo: "Dépôt privé de l'équipe", repoPlaceholder: 'mon-compte/mth6602-equipe',
+      repoHint: "N'indiquez aucun nom, matricule ni courriel : l'issue est publique.",
+      submit: "Ouvrir l'issue d'inscription",
+      badPseudo: 'Pseudonyme invalide.', badRepo: 'Le dépôt doit être de la forme compte/depot.',
+      deadline: 'échéance', updated: 'classement mis à jour', archive: 'archive', seasons: 'Saisons',
+      archived: 'Saison archivée.', closed: 'Les inscriptions sont fermées.',
+      noBoard: 'Aucune soumission évaluée pour le moment.',
+      noTeams: 'Aucune équipe inscrite pour le moment.',
+      cols: ['#', 'Équipe', 'Variante', 'Score', 'vs Greedy', '% service', 'Soumissions', 'Dernière'],
+      teamCols: ['Équipe', 'Variante', 'Statut', 'Clé de déploiement'],
+      ok: 'connectée', addKey: 'clé à ajouter', pending: 'en préparation', show: 'afficher',
+    },
+    en: {
+      title: 'MTH6602 – Dispatch competition',
+      board: 'Leaderboard', teams: 'Teams', teamsLong: 'Registered teams',
+      register: 'Registration', registerLong: 'Register a team',
+      steps: `<li>One member creates a <strong>private</strong> repository from
+          <a href="${TEMPLATE}">lab-core/realtime-routing</a> (“Use this template”) and adds the
+          teammates.</li>
+        <li>They fill in the form below: a pre-filled GitHub issue opens, and they submit it.</li>
+        <li>Within 15 minutes, the team's deploy key appears in the “Registered teams” table. Add
+          it in the repository's <em>Settings → Deploy keys</em>, <strong>read-only</strong>.</li>
+        <li>To submit, push a tag <code>{s}-&lt;n&gt;</code>, for example
+          <code>git tag {s}-1 &amp;&amp; git push origin {s}-1</code>. Only the folder
+          <code>competition/{s}/</code> is evaluated, <strong>at most once a day</strong>: the first
+          new submission seen that day (Montréal time). A submission counts if turing has seen its
+          tag before the deadline.</li>`,
+      pseudo: 'Team name',
+      pseudoHint: '3 to 24 characters: letters, digits, “-”, “_”. Shown publicly.',
+      repo: "Team's private repository", repoPlaceholder: 'my-account/mth6602-team',
+      repoHint: 'Do not enter any name, student ID or email: the issue is public.',
+      submit: 'Open the registration issue',
+      badPseudo: 'Invalid team name.', badRepo: 'The repository must look like account/repository.',
+      deadline: 'deadline', updated: 'leaderboard updated', archive: 'archive', seasons: 'Seasons',
+      archived: 'Archived season.', closed: 'Registration is closed.',
+      noBoard: 'No submission evaluated yet.', noTeams: 'No team registered yet.',
+      cols: ['#', 'Team', 'Variant', 'Score', 'vs Greedy', '% service', 'Submissions', 'Latest'],
+      teamCols: ['Team', 'Variant', 'Status', 'Deploy key'],
+      ok: 'connected', addKey: 'key to add', pending: 'being prepared', show: 'show',
+    },
+  };
+
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–');
-  const when = (iso) => (iso ? new Date(iso).toLocaleString('fr-CA', { dateStyle: 'long', timeStyle: 'short' }) : '–');
+
+  function storedLang() {
+    try {
+      return localStorage.getItem('lang');
+    } catch (e) {
+      return null;
+    }
+  }
+  let lang = new URLSearchParams(location.search).get('lang') || storedLang()
+    || (navigator.language || 'fr').slice(0, 2);
+  if (!TEXT[lang]) lang = 'fr';
+
+  const t = (key) => TEXT[lang][key];
+  const when = (iso) => (iso ? new Date(iso).toLocaleString(lang === 'fr' ? 'fr-CA' : 'en-CA',
+    { dateStyle: 'long', timeStyle: 'short' }) : '–');
+  // season.json gives French titles; English ones are optional (title_en).
+  const titleOf = (s) => (lang === 'en' && s.title_en) || s.title || s.season || '';
 
   async function load(path, fallback) {
     try {
@@ -113,60 +195,87 @@
     }
   }
 
-  async function main() {
+  let data = null;
+
+  async function fetchData() {
     const season = await load('season.json', { season: '', title: '', archives: [] });
     const asked = new URLSearchParams(location.search).get('saison');
-    const archived = (season.archives || []).find((a) => a.season === asked);
-    const current = archived || season;
-    const dir = `data/${current.season}`;
+    const archived = (season.archives || []).find((a) => a.season === asked) || null;
+    const dir = `data/${(archived || season).season}`;
     const [teams, status, board] = await Promise.all([
       load(`${dir}/teams.json`, []),
       load(`${dir}/status.json`, { teams: {} }),
       load(`${dir}/leaderboard.json`, { entries: [] }),
     ]);
-    document.querySelectorAll('.season-id').forEach((el) => { el.textContent = season.season; });
-    document.getElementById('season').textContent = archived
-      ? `${current.title} (archive)`
-      : `${current.title} · échéance : ${when(current.deadline)}`;
-    const links = [`<a href="./">${esc(season.title)}</a>`].concat((season.archives || [])
-      .map((a) => `<a href="?saison=${encodeURIComponent(a.season)}">${esc(a.title)}</a>`));
-    if (links.length > 1) document.getElementById('archives').innerHTML = `Saisons : ${links.join(' · ')}`;
-    if (archived || !season.registration_open) {
-      document.getElementById('register').innerHTML = archived
-        ? '<p class="empty">Saison archivée.</p>'
-        : '<p class="empty">Les inscriptions sont fermées.</p>';
-    }
-    document.getElementById('updated').textContent =
-      `classement mis à jour : ${when(board.updated)}`;
+    data = { season, archived, teams, status, board };
+  }
 
+  function render() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.lang button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+    });
+    const sid = data ? (data.archived || data.season).season : '';
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.innerHTML = t(el.dataset.i18n).replaceAll('{s}', esc(sid));
+    });
+    document.title = t('title');
+    document.getElementById('repo').placeholder = t('repoPlaceholder');
+    if (!data) return;
+
+    const { season, archived, teams, status, board } = data;
+    const current = archived || season;
+    document.getElementById('season').textContent = archived
+      ? `${titleOf(current)} (${t('archive')})`
+      : `${titleOf(current)} · ${t('deadline')} : ${when(current.deadline)}`;
+    document.getElementById('updated').textContent = `${t('updated')} : ${when(board.updated)}`;
+    const keep = lang === 'fr' ? '' : `&lang=${lang}`;
+    const links = [`<a href="./${keep ? `?${keep.slice(1)}` : ''}">${esc(titleOf(season))}</a>`]
+      .concat((season.archives || []).map((a) => `<a href="?saison=${encodeURIComponent(a.season)}${keep}">${esc(titleOf(a))}</a>`));
+    document.getElementById('archives').innerHTML = links.length > 1 ? `${t('seasons')} : ${links.join(' · ')}` : '';
+
+    const open = !archived && season.registration_open;
+    document.getElementById('register').hidden = !open;
+    const closed = document.getElementById('closed');
+    closed.hidden = open;
+    closed.textContent = archived ? t('archived') : t('closed');
+
+    const cols = t('cols');
     const entries = (board.entries || []).slice().sort((a, b) => b.score - a.score);
-    document.getElementById('board').outerHTML = entries.length === 0
-      ? '<p class="empty">Aucune soumission évaluée pour le moment.</p>'
-      : `<table><thead><tr><th>#</th><th>Équipe</th><th>Variante</th>
-           <th class="num">Score</th><th class="num">vs Greedy</th><th class="num">% service</th>
-           <th class="num">Soumissions</th><th>Dernière</th></tr></thead><tbody>${
-        entries.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.team)}</td><td>${esc(e.variant)}</td>
-           <td class="num">${fmt(e.score, 2)}</td><td class="num">${fmt(e.ratio_vs_greedy, 3)}</td>
-           <td class="num">${fmt(e.service)}</td><td class="num">${esc(e.submissions)}</td>
-           <td>${when(e.last_submission)}</td></tr>`).join('')}</tbody></table>`;
+    document.getElementById('board').innerHTML = entries.length === 0
+      ? `<p class="empty">${t('noBoard')}</p>`
+      : `<table><thead><tr>${cols.map((c, i) => `<th${i >= 3 && i <= 6 ? ' class="num"' : ''}>${c}</th>`).join('')}
+           </tr></thead><tbody>${entries.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.team)}</td>
+           <td>${esc(e.variant)}</td><td class="num">${fmt(e.score, 2)}</td>
+           <td class="num">${fmt(e.ratio_vs_greedy, 3)}</td><td class="num">${fmt(e.service)}</td>
+           <td class="num">${esc(e.submissions)}</td><td>${when(e.last_submission)}</td></tr>`).join('')}
+           </tbody></table>`;
 
     const st = status.teams || {};
-    document.getElementById('teams').outerHTML = teams.length === 0
-      ? '<p class="empty">Aucune équipe inscrite pour le moment.</p>'
-      : `<table><thead><tr><th>Équipe</th><th>Variante</th><th>Statut</th><th>Clé de déploiement</th>
-           </tr></thead><tbody>${teams.map((t) => {
-        const s = st[t.issue] || {};
-        const state = s.access === 'ok'
-          ? '<span class="ok">connectée</span>'
-          : s.key ? '<span class="warn">clé à ajouter</span>' : '<span class="warn">en préparation</span>';
+    document.getElementById('teams').innerHTML = teams.length === 0
+      ? `<p class="empty">${t('noTeams')}</p>`
+      : `<table><thead><tr>${t('teamCols').map((c) => `<th>${c}</th>`).join('')}</tr></thead>
+           <tbody>${teams.map((tm) => {
+        const s = st[tm.issue] || {};
+        const state = s.access === 'ok' ? `<span class="ok">${t('ok')}</span>`
+          : `<span class="warn">${s.key ? t('addKey') : t('pending')}</span>`;
         const key = s.key
-          ? `<details${s.access === 'ok' ? '' : ' open'}><summary>afficher</summary><pre>${esc(s.key)}</pre></details>`
+          ? `<details${s.access === 'ok' ? '' : ' open'}><summary>${t('show')}</summary><pre>${esc(s.key)}</pre></details>`
           : '–';
-        return `<tr id="${esc(t.team)}"><td>${esc(t.team)}</td><td>${esc(t.variant)}</td>
+        return `<tr id="${esc(tm.team)}"><td>${esc(tm.team)}</td><td>${esc(tm.variant)}</td>
           <td>${state}</td><td style="white-space:normal;min-width:260px">${key}</td></tr>`;
       }).join('')}</tbody></table>`;
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
+
+  document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
+    lang = b.dataset.lang;
+    try {
+      localStorage.setItem('lang', lang);
+    } catch (e) {
+      // Storage unavailable (private mode): the choice lasts for this page only.
+    }
+    render();
+  }));
 
   document.getElementById('form').addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -175,19 +284,23 @@
       .replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
     const err = document.getElementById('err');
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$/.test(pseudo)) {
-      err.textContent = 'Pseudonyme invalide.'; return;
+      err.textContent = t('badPseudo'); return;
     }
     if (!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(repo)) {
-      err.textContent = 'Le dépôt doit être de la forme compte/depot.'; return;
+      err.textContent = t('badRepo'); return;
     }
     err.textContent = '';
     const q = new URLSearchParams({
-      template: 'inscription.yml', title: `Inscription : ${pseudo}`, pseudo, repo,
+      template: 'inscription.yml', title: `Inscription / Registration: ${pseudo}`, pseudo, repo,
     });
     window.open(`https://github.com/${REPO}/issues/new?${q}`, '_blank', 'noopener');
   });
 
-  main();
+  render();
+  fetchData().then(() => {
+    render();
+    if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  });
 </script>
 </body>
 </html>

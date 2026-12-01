@@ -28,11 +28,12 @@ jobs:
             const page = `https://${owner}.github.io/${repo}/`;
 
             // Les issue forms produisent « ### Libellé\n\nvaleur ».
+            // The label line may be bilingual: match its start, read the first non-empty line after it.
             const field = (label) => {
               const parts = (issue.body || '').split(/^### /m);
               const part = parts.find((p) => p.startsWith(label));
               if (!part) return '';
-              const value = part.slice(label.length).trim().split('\n')[0].trim();
+              const value = (part.split('\n').slice(1).find((l) => l.trim()) || '').trim();
               return value === '_No response_' ? '' : value;
             };
             const team = field("Pseudonyme d'équipe");
@@ -54,22 +55,22 @@ jobs:
 
             const errors = [];
             if (!season.registration_open && !mine) {
-              errors.push(`Les inscriptions de la saison ${season.title} sont fermées.`);
+              errors.push(`Les inscriptions de la saison ${season.title} sont fermées. / Registration for ${season.title_en || season.title} is closed.`);
             }
             if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$/.test(team)) {
-              errors.push('Le pseudonyme doit avoir 3 à 24 caractères parmi lettres, chiffres, « - » et « _ ».');
+              errors.push('Le pseudonyme doit avoir 3 à 24 caractères parmi lettres, chiffres, « - » et « _ ». / The team name must have 3 to 24 letters, digits, "-" or "_".');
             }
             if (!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(teamRepo)) {
-              errors.push('Le dépôt doit être de la forme `compte/depot`.');
+              errors.push('Le dépôt doit être de la forme `compte/depot`. / The repository must look like `account/repository`.');
             }
             if (others.some((t) => t.team.toLowerCase() === team.toLowerCase())) {
-              errors.push(`Le pseudonyme « ${team} » est déjà pris.`);
+              errors.push(`Le pseudonyme « ${team} » est déjà pris. / The team name "${team}" is already taken.`);
             }
             if (others.some((t) => t.repo.toLowerCase() === teamRepo.toLowerCase())) {
-              errors.push('Ce dépôt est déjà inscrit.');
+              errors.push('Ce dépôt est déjà inscrit. / This repository is already registered.');
             }
             if (others.some((t) => t.registered_by === author)) {
-              errors.push(`@${author} a déjà inscrit une équipe.`);
+              errors.push(`@${author} a déjà inscrit une équipe. / @${author} already registered a team.`);
             }
             if (errors.length === 0) {
               // Un dépôt visible sans authentification spéciale est public : refusé.
@@ -77,7 +78,7 @@ jobs:
                 const r = await github.rest.repos.get({
                   owner: teamRepo.split('/')[0], repo: teamRepo.split('/')[1],
                 });
-                if (!r.data.private) errors.push('Le dépôt est **public** : rendez-le privé.');
+                if (!r.data.private) errors.push('Le dépôt est **public** : rendez-le privé. / The repository is **public**: make it private.');
               } catch (e) {
                 if (e.status !== 404) throw e;  // 404 : privé (ou inexistant), vérifié plus tard.
               }
@@ -90,8 +91,9 @@ jobs:
 
             if (errors.length > 0) {
               await reply(
-                '**Inscription refusée :**\n\n' + errors.map((e) => `- ${e}`).join('\n') +
-                '\n\nModifiez l\'issue (« Edit ») pour corriger : elle sera revalidée.',
+                '**Inscription refusée / Registration refused:**\n\n' + errors.map((e) => `- ${e}`).join('\n') +
+                '\n\nModifiez l\'issue (« Edit ») pour corriger : elle sera revalidée.\n' +
+                'Edit the issue to fix it: it will be checked again.',
                 ['inscription', 'à-corriger'], 'open');
               return;
             }
@@ -114,7 +116,11 @@ jobs:
             });
             await reply(
               `**Inscription acceptée** (${season.title}) : équipe **${team}**, variante **${entry.variant}**.\n\n` +
-              `Prochaine étape : dans 15 minutes au plus, votre clé de déploiement apparaîtra sur ` +
-              `${page}#${team}. Ajoutez-la à \`${teamRepo}\` dans *Settings → Deploy keys → Add deploy key*, ` +
-              `**sans** cocher « Allow write access ». Le statut passera ensuite à « connectée ».`,
+              `Dans 15 minutes au plus, votre clé de déploiement apparaîtra sur ${page}#${team}. ` +
+              `Ajoutez-la à \`${teamRepo}\` dans *Settings → Deploy keys → Add deploy key*, ` +
+              `**sans** cocher « Allow write access ».\n\n---\n\n` +
+              `**Registration accepted** (${season.title_en || season.title}): team **${team}**, variant **${entry.variant}**.\n\n` +
+              `Within 15 minutes, your deploy key will appear on ${page}?lang=en#${team}. ` +
+              `Add it to \`${teamRepo}\` in *Settings → Deploy keys → Add deploy key*, ` +
+              `**without** checking "Allow write access".`,
               ['inscription', 'inscrite'], 'closed');
