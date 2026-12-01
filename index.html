@@ -74,14 +74,14 @@
       <button type="button" data-lang="en">EN</button>
     </div>
   </header>
-  <p class="sub" id="archives"></p>
+  <p class="sub" id="archives" hidden></p>
   <nav><a href="#classement" data-i18n="board"></a><a href="#equipes" data-i18n="teams"></a><a href="#inscription" data-i18n="register"></a></nav>
 
   <h2 id="classement" data-i18n="board"></h2>
-  <div class="card scroll"><div id="board" class="empty"></div></div>
+  <div class="card scroll"><div id="board"></div></div>
 
   <h2 id="equipes" data-i18n="teamsLong"></h2>
-  <div class="card scroll"><div id="teams" class="empty"></div></div>
+  <div class="card scroll"><div id="teams"></div></div>
 
   <h2 id="inscription" data-i18n="registerLong"></h2>
   <div class="card" id="register">
@@ -133,7 +133,7 @@
       noTeams: 'Aucune équipe inscrite pour le moment.',
       cols: ['#', 'Équipe', 'Variante', 'Score', 'vs Greedy', '% service', 'Soumissions', 'Dernière'],
       teamCols: ['Équipe', 'Variante', 'Statut', 'Clé de déploiement'],
-      ok: 'connectée', addKey: 'clé à ajouter', pending: 'en préparation', show: 'afficher',
+      colon: ' : ', ok: 'connectée', addKey: 'clé à ajouter', pending: 'en préparation', show: 'afficher',
     },
     en: {
       title: 'MTH6602 – Dispatch competition',
@@ -161,7 +161,7 @@
       noBoard: 'No submission evaluated yet.', noTeams: 'No team registered yet.',
       cols: ['#', 'Team', 'Variant', 'Score', 'vs Greedy', '% service', 'Submissions', 'Latest'],
       teamCols: ['Team', 'Variant', 'Status', 'Deploy key'],
-      ok: 'connected', addKey: 'key to add', pending: 'being prepared', show: 'show',
+      colon: ': ', ok: 'connected', addKey: 'key to add', pending: 'being prepared', show: 'show',
     },
   };
 
@@ -227,12 +227,14 @@
     const current = archived || season;
     document.getElementById('season').textContent = archived
       ? `${titleOf(current)} (${t('archive')})`
-      : `${titleOf(current)} · ${t('deadline')} : ${when(current.deadline)}`;
-    document.getElementById('updated').textContent = `${t('updated')} : ${when(board.updated)}`;
+      : `${titleOf(current)} · ${t('deadline')}${t('colon')}${when(current.deadline)}`;
+    document.getElementById('updated').textContent = `${t('updated')}${t('colon')}${when(board.updated)}`;
     const keep = lang === 'fr' ? '' : `&lang=${lang}`;
     const links = [`<a href="./${keep ? `?${keep.slice(1)}` : ''}">${esc(titleOf(season))}</a>`]
       .concat((season.archives || []).map((a) => `<a href="?saison=${encodeURIComponent(a.season)}${keep}">${esc(titleOf(a))}</a>`));
-    document.getElementById('archives').innerHTML = links.length > 1 ? `${t('seasons')} : ${links.join(' · ')}` : '';
+    const archives = document.getElementById('archives');
+    archives.innerHTML = links.length > 1 ? `${t('seasons')}${t('colon')}${links.join(' · ')}` : '';
+    archives.hidden = links.length <= 1;
 
     const open = !archived && season.registration_open;
     document.getElementById('register').hidden = !open;
