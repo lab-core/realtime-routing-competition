@@ -41,13 +41,21 @@ jobs:
               .replace(/\.git$/, '')
               .replace(/\/$/, '');
 
-            const path = 'data/teams.json';
+            const readJson = async (path) => {
+              const r = await github.rest.repos.getContent({ owner, repo, path });
+              return { sha: r.data.sha, json: JSON.parse(Buffer.from(r.data.content, 'base64').toString()) };
+            };
+            const season = (await readJson('season.json')).json;
+            const path = `data/${season.season}/teams.json`;
             const file = await github.rest.repos.getContent({ owner, repo, path });
             const teams = JSON.parse(Buffer.from(file.data.content, 'base64').toString());
             const others = teams.filter((t) => t.issue !== issue.number);
             const mine = teams.find((t) => t.issue === issue.number);
 
             const errors = [];
+            if (!season.registration_open && !mine) {
+              errors.push(`Les inscriptions de la saison ${season.title} sont fermées.`);
+            }
             if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$/.test(team)) {
               errors.push('Le pseudonyme doit avoir 3 à 24 caractères parmi lettres, chiffres, « - » et « _ ».');
             }
@@ -88,8 +96,7 @@ jobs:
               return;
             }
 
-            const variants = JSON.parse(Buffer.from((await github.rest.repos.getContent({
-              owner, repo, path: 'data/variants.json' })).data.content, 'base64').toString());
+            const variants = season.variants;
             const entry = {
               team,
               repo: teamRepo,
@@ -102,11 +109,11 @@ jobs:
             others.sort((a, b) => a.issue - b.issue);
             await github.rest.repos.createOrUpdateFileContents({
               owner, repo, path, sha: file.data.sha,
-              message: `Inscription de ${team} (#${issue.number})`,
+              message: `${season.season} : inscription de ${team} (#${issue.number})`,
               content: Buffer.from(JSON.stringify(others, null, 2) + '\n').toString('base64'),
             });
             await reply(
-              `**Inscription acceptée** : équipe **${team}**, variante **${entry.variant}**.\n\n` +
+              `**Inscription acceptée** (${season.title}) : équipe **${team}**, variante **${entry.variant}**.\n\n` +
               `Prochaine étape : dans 15 minutes au plus, votre clé de déploiement apparaîtra sur ` +
               `${page}#${team}. Ajoutez-la à \`${teamRepo}\` dans *Settings → Deploy keys → Add deploy key*, ` +
               `**sans** cocher « Allow write access ». Le statut passera ensuite à « connectée ».`,

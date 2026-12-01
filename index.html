@@ -58,7 +58,8 @@
 <body>
 <main>
   <h1>MTH6602 – Compétition de dispatch</h1>
-  <p class="sub">Polytechnique Montréal · <span id="updated">chargement…</span></p>
+  <p class="sub">Polytechnique Montréal · <span id="season">…</span> · <span id="updated">chargement…</span></p>
+  <p class="sub" id="archives"></p>
   <nav><a href="#classement">Classement</a><a href="#equipes">Équipes</a><a href="#inscription">Inscription</a></nav>
 
   <h2 id="classement">Classement</h2>
@@ -68,7 +69,7 @@
   <div class="card scroll"><div id="teams" class="empty">Chargement…</div></div>
 
   <h2 id="inscription">Inscrire une équipe</h2>
-  <div class="card">
+  <div class="card" id="register">
     <ol>
       <li>Un membre crée un dépôt <strong>privé</strong> à partir de
         <a href="https://github.com/lab-core/realtime-taxi-routing">lab-core/realtime-taxi-routing</a>
@@ -109,11 +110,27 @@
   }
 
   async function main() {
+    const season = await load('season.json', { season: '', title: '', archives: [] });
+    const asked = new URLSearchParams(location.search).get('saison');
+    const archived = (season.archives || []).find((a) => a.season === asked);
+    const current = archived || season;
+    const dir = `data/${current.season}`;
     const [teams, status, board] = await Promise.all([
-      load('data/teams.json', []),
-      load('data/status.json', { teams: {} }),
-      load('data/leaderboard.json', { entries: [] }),
+      load(`${dir}/teams.json`, []),
+      load(`${dir}/status.json`, { teams: {} }),
+      load(`${dir}/leaderboard.json`, { entries: [] }),
     ]);
+    document.getElementById('season').textContent = archived
+      ? `${current.title} (archive)`
+      : `${current.title} · échéance : ${when(current.deadline)}`;
+    const links = [`<a href="./">${esc(season.title)}</a>`].concat((season.archives || [])
+      .map((a) => `<a href="?saison=${encodeURIComponent(a.season)}">${esc(a.title)}</a>`));
+    if (links.length > 1) document.getElementById('archives').innerHTML = `Saisons : ${links.join(' · ')}`;
+    if (archived || !season.registration_open) {
+      document.getElementById('register').innerHTML = archived
+        ? '<p class="empty">Saison archivée.</p>'
+        : '<p class="empty">Les inscriptions sont fermées.</p>';
+    }
     document.getElementById('updated').textContent =
       `classement mis à jour : ${when(board.updated)}`;
 
