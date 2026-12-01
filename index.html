@@ -72,14 +72,18 @@
   <div class="card" id="register">
     <ol>
       <li>Un membre crée un dépôt <strong>privé</strong> à partir de
-        <a href="https://github.com/lab-core/realtime-taxi-routing">lab-core/realtime-taxi-routing</a>
+        <a href="https://github.com/lab-core/realtime-routing">lab-core/realtime-routing</a>
         (« Use this template ») et y ajoute ses coéquipiers.</li>
       <li>Il remplit le formulaire ci-dessous : une issue GitHub préremplie s'ouvre, il la soumet.</li>
       <li>Dans 15 minutes au plus, la clé de déploiement de l'équipe apparaît dans le tableau
         « Équipes inscrites ». Ajoutez-la dans <em>Settings → Deploy keys</em> du dépôt,
         <strong>en lecture seule</strong>.</li>
-      <li>Pour soumettre : poussez un tag <code>submit-…</code> (par exemple
-        <code>git tag submit-1 &amp;&amp; git push origin submit-1</code>).</li>
+      <li>Pour soumettre : poussez un tag <code><span class="season-id">hiver-2027</span>-&lt;n&gt;</code>
+        (par exemple <code>git tag <span class="season-id">hiver-2027</span>-1 &amp;&amp; git push origin
+        <span class="season-id">hiver-2027</span>-1</code>). Seul le dossier
+        <code>competition/<span class="season-id">hiver-2027</span>/</code> est évalué,
+        <strong>une fois par jour au plus</strong> : la première nouvelle soumission vue dans la journée
+        (heure de Montréal). Une soumission compte si turing a vu son tag avant l'échéance.</li>
     </ol>
     <form id="form" novalidate>
       <label for="pseudo">Pseudonyme d'équipe</label>
@@ -120,6 +124,7 @@
       load(`${dir}/status.json`, { teams: {} }),
       load(`${dir}/leaderboard.json`, { entries: [] }),
     ]);
+    document.querySelectorAll('.season-id').forEach((el) => { el.textContent = season.season; });
     document.getElementById('season').textContent = archived
       ? `${current.title} (archive)`
       : `${current.title} · échéance : ${when(current.deadline)}`;
