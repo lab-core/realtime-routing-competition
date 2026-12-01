@@ -1,10 +1,1 @@
-{
-  "updated": "2026-12-01T20:27:20+00:00",
-  "teams": {
-    "1": {
-      "team": "test-equipe",
-      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEJNDwPXv3lU/NRtQZ4BurD22CrL9uqEIcIHCOFC1RHg mth6602-team-1-read-only",
-      "access": "ok"
-    }
-  }
-}
+{"updated": null, "teams": {}}
