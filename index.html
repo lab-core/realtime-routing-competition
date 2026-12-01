@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MTH6602 – Compétition</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --fg: #1d1d1f; --muted: #6b6b70;
+    --line: #e2e2e0; --accent: #b3122e; --ok: #1e7d32; --warn: #a15c00;
+    --code: #f0f0ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --card: #1d1d20; --fg: #ececef; --muted: #9a9aa2;
+      --line: #2e2e33; --accent: #ff5a6e; --ok: #5cc26b; --warn: #e0a040;
+      --code: #26262a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.8rem; margin: 0 0 4px; }
+  h2 { font-size: 1.25rem; margin: 40px 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  nav a { margin-right: 16px; color: var(--accent); text-decoration: none; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+  td.num, th.num { text-align: right; }
+  tr:target { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .empty { color: var(--muted); font-style: italic; }
+  label { display: block; font-weight: 600; margin: 14px 0 4px; }
+  .hint { color: var(--muted); font-size: 0.85rem; margin: 2px 0 0; }
+  input[type=text] {
+    width: 100%; max-width: 420px; padding: 8px 10px; font: inherit; color: var(--fg);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+  }
+  button {
+    margin-top: 18px; padding: 10px 18px; font: inherit; font-weight: 600; color: #fff;
+    background: var(--accent); border: 0; border-radius: 6px; cursor: pointer;
+  }
+  .err { color: var(--accent); margin-top: 8px; min-height: 1.5em; }
+  code, pre { background: var(--code); border-radius: 4px; font-size: 0.85rem; }
+  code { padding: 1px 4px; }
+  pre { padding: 8px 10px; white-space: pre-wrap; word-break: break-all; margin: 6px 0 0; }
+  ol li { margin-bottom: 6px; }
+  details summary { cursor: pointer; color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>MTH6602 – Compétition de dispatch</h1>
+  <p class="sub">Polytechnique Montréal · <span id="updated">chargement…</span></p>
+  <nav><a href="#classement">Classement</a><a href="#equipes">Équipes</a><a href="#inscription">Inscription</a></nav>
+
+  <h2 id="classement">Classement</h2>
+  <div class="card scroll"><div id="board" class="empty">Chargement…</div></div>
+
+  <h2 id="equipes">Équipes inscrites</h2>
+  <div class="card scroll"><div id="teams" class="empty">Chargement…</div></div>
+
+  <h2 id="inscription">Inscrire une équipe</h2>
+  <div class="card">
+    <ol>
+      <li>Un membre crée un dépôt <strong>privé</strong> à partir de
+        <a href="https://github.com/lab-core/realtime-taxi-routing">lab-core/realtime-taxi-routing</a>
+        (« Use this template ») et y ajoute ses coéquipiers.</li>
+      <li>Il remplit le formulaire ci-dessous : une issue GitHub préremplie s'ouvre, il la soumet.</li>
+      <li>Dans 15 minutes au plus, la clé de déploiement de l'équipe apparaît dans le tableau
+        « Équipes inscrites ». Ajoutez-la dans <em>Settings → Deploy keys</em> du dépôt,
+        <strong>en lecture seule</strong>.</li>
+      <li>Pour soumettre : poussez un tag <code>submit-…</code> (par exemple
+        <code>git tag submit-1 &amp;&amp; git push origin submit-1</code>).</li>
+    </ol>
+    <form id="form" novalidate>
+      <label for="pseudo">Pseudonyme d'équipe</label>
+      <input id="pseudo" type="text" placeholder="les-taxis-fous" autocomplete="off">
+      <p class="hint">3 à 24 caractères : lettres, chiffres, « - », « _ ». Visible publiquement.</p>
+      <label for="repo">Dépôt privé de l'équipe</label>
+      <input id="repo" type="text" placeholder="mon-compte/mth6602-equipe" autocomplete="off">
+      <p class="hint">N'indiquez aucun nom, matricule ni courriel : l'issue est publique.</p>
+      <button type="submit">Ouvrir l'issue d'inscription</button>
+      <div class="err" id="err"></div>
+    </form>
+  </div>
+</main>
+<script>
+  const REPO = 'lab-core/mth6602-leaderboard';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–');
+  const when = (iso) => (iso ? new Date(iso).toLocaleString('fr-CA') : '–');
+
+  async function load(path, fallback) {
+    try {
+      const r = await fetch(`${path}?t=${Date.now()}`);
+      return r.ok ? await r.json() : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  async function main() {
+    const [teams, status, board] = await Promise.all([
+      load('data/teams.json', []),
+      load('data/status.json', { teams: {} }),
+      load('data/leaderboard.json', { entries: [] }),
+    ]);
+    document.getElementById('updated').textContent =
+      `classement mis à jour : ${when(board.updated)}`;
+
+    const entries = (board.entries || []).slice().sort((a, b) => b.score - a.score);
+    document.getElementById('board').outerHTML = entries.length === 0
+      ? '<p class="empty">Aucune soumission évaluée pour le moment.</p>'
+      : `<table><thead><tr><th>#</th><th>Équipe</th><th>Variante</th>
+           <th class="num">Score</th><th class="num">vs Greedy</th><th class="num">% service</th>
+           <th class="num">Soumissions</th><th>Dernière</th></tr></thead><tbody>${
+        entries.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.team)}</td><td>${esc(e.variant)}</td>
+           <td class="num">${fmt(e.score, 2)}</td><td class="num">${fmt(e.ratio_vs_greedy, 3)}</td>
+           <td class="num">${fmt(e.service)}</td><td class="num">${esc(e.submissions)}</td>
+           <td>${when(e.last_submission)}</td></tr>`).join('')}</tbody></table>`;
+
+    const st = status.teams || {};
+    document.getElementById('teams').outerHTML = teams.length === 0
+      ? '<p class="empty">Aucune équipe inscrite pour le moment.</p>'
+      : `<table><thead><tr><th>Équipe</th><th>Variante</th><th>Statut</th><th>Clé de déploiement</th>
+           </tr></thead><tbody>${teams.map((t) => {
+        const s = st[t.issue] || {};
+        const state = s.access === 'ok'
+          ? '<span class="ok">connectée</span>'
+          : s.key ? '<span class="warn">clé à ajouter</span>' : '<span class="warn">en préparation</span>';
+        const key = s.key
+          ? `<details${s.access === 'ok' ? '' : ' open'}><summary>afficher</summary><pre>${esc(s.key)}</pre></details>`
+          : '–';
+        return `<tr id="${esc(t.team)}"><td>${esc(t.team)}</td><td>${esc(t.variant)}</td>
+          <td>${state}</td><td style="white-space:normal;min-width:260px">${key}</td></tr>`;
+      }).join('')}</tbody></table>`;
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+
+  document.getElementById('form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const pseudo = document.getElementById('pseudo').value.trim();
+    const repo = document.getElementById('repo').value.trim()
+      .replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
+    const err = document.getElementById('err');
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$/.test(pseudo)) {
+      err.textContent = 'Pseudonyme invalide.'; return;
+    }
+    if (!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(repo)) {
+      err.textContent = 'Le dépôt doit être de la forme compte/depot.'; return;
+    }
+    err.textContent = '';
+    const q = new URLSearchParams({
+      template: 'inscription.yml', title: `Inscription : ${pseudo}`, pseudo, repo,
+    });
+    window.open(`https://github.com/${REPO}/issues/new?${q}`, '_blank', 'noopener');
+  });
+
+  main();
+</script>
+</body>
+</html>

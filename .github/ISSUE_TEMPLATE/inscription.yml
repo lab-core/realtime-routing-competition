@@ -1,0 +1,35 @@
+name: Inscription d'équipe
+description: Inscrire une équipe à la compétition MTH6602
+title: "Inscription : "
+labels: ["inscription"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Une seule inscription par équipe, faite par un seul membre.
+        **N'indiquez ni nom, ni matricule, ni courriel** : cette issue est publique.
+  - type: input
+    id: pseudo
+    attributes:
+      label: Pseudonyme d'équipe
+      description: 3 à 24 caractères parmi lettres, chiffres, « - » et « _ ». Il apparaît dans le classement.
+      placeholder: les-taxis-fous
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Dépôt privé de l'équipe
+      description: Sous la forme compte/depot. Le dépôt doit être privé et créé à partir de lab-core/realtime-taxi-routing.
+      placeholder: mon-compte/mth6602-equipe
+    validations:
+      required: true
+  - type: checkboxes
+    id: engagements
+    attributes:
+      label: Engagements
+      options:
+        - label: Le dépôt est privé.
+          required: true
+        - label: J'ajouterai la clé de déploiement (lecture seule) affichée sur la page de l'équipe.
+          required: true
