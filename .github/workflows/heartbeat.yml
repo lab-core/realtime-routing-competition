@@ -1,11 +1,13 @@
 name: Surveillance de turing
 
-# Turing pousse l'heure de son dernier passage sur la branche « heartbeat » à chaque
-# exécution du cron. Si elle date de plus de 2 heures, on ouvre une issue (étiquette
-# « panne »), ce qui notifie les personnes qui suivent le dépôt ; on la ferme au retour.
+# Turing pousse l'heure de son dernier passage réussi sur la branche « heartbeat » à
+# chaque exécution du cron (toutes les 10 min). Si elle date de plus d'une heure, on
+# ouvre une issue (étiquette « panne »), ce qui notifie les personnes qui suivent le
+# dépôt, et on prévient Slack si le secret SLACK_WEBHOOK_URL est défini. On ferme
+# l'issue et on prévient Slack au retour de turing.
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,9 +19,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v7
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         with:
           script: |
             const { owner, repo } = context.repo;
+            const MAX_AGE_H = 1;
+            const slack = async (text) => {
+              if (!process.env.SLACK_WEBHOOK_URL) return;
+              const r = await fetch(process.env.SLACK_WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text }),
+              });
+              if (!r.ok) core.warning(`Slack a répondu ${r.status}`);
+            };
+
             let last = null;
             try {
               const r = await github.rest.repos.getContent({ owner, repo, path: 'heartbeat', ref: 'heartbeat' });
@@ -30,17 +45,22 @@ jobs:
             const ageH = last ? (Date.now() - last.getTime()) / 3.6e6 : Infinity;
             const open = (await github.rest.issues.listForRepo({ owner, repo, labels: 'panne', state: 'open' })).data;
             core.info(`Dernier passage : ${last}, il y a ${ageH.toFixed(1)} h`);
-            if (ageH > 2 && open.length === 0) {
-              await github.rest.issues.create({
+
+            if (ageH > MAX_AGE_H && open.length === 0) {
+              const since = last ? last.toISOString() : 'jamais';
+              const issue = await github.rest.issues.create({
                 owner, repo, labels: ['panne'],
                 title: 'Turing ne répond plus : évaluations suspendues',
-                body: `Dernier passage du cron : ${last ? last.toISOString() : 'jamais'}.\n\n` +
-                  'Vérifier turing (`crontab -l`, `~/mth6602-eval-state/cron.log`).',
+                body: `Dernier passage réussi du cron : ${since}.\n\n` +
+                  'Vérifier turing : `crontab -l`, `tail ~/mth6602-eval-state/cron.log`.',
               });
-            } else if (ageH <= 2) {
+              await slack(`:rotating_light: MTH6602 : le cron de turing ne tourne plus depuis ${since}. ` +
+                `Évaluations suspendues. ${issue.data.html_url}`);
+            } else if (ageH <= MAX_AGE_H) {
               for (const issue of open) {
                 await github.rest.issues.createComment({ owner, repo, issue_number: issue.number,
                   body: `Turing est revenu (dernier passage : ${last.toISOString()}).` });
                 await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed' });
+                await slack(`:white_check_mark: MTH6602 : le cron de turing fonctionne de nouveau. ${issue.html_url}`);
               }
             }

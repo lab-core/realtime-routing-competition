@@ -34,6 +34,9 @@ Fermer les inscriptions : `"registration_open": false` dans `season.json`.
 
 ## Surveillance
 
-Turing pousse l'heure de chaque passage sur la branche `heartbeat`. L'Action
-`heartbeat.yml` (toutes les 3 h) ouvre une issue `panne` si le dernier passage date de
-plus de 2 h, et la ferme au retour de turing.
+Turing pousse l'heure de chaque passage **réussi** sur la branche `heartbeat`. L'Action
+`heartbeat.yml` (toutes les heures) ouvre une issue `panne` si le dernier passage date de
+plus d'une heure, et la ferme au retour de turing.
+
+Alerte Slack (optionnelle) : définir le secret `SLACK_WEBHOOK_URL` du dépôt
+(*Settings → Secrets and variables → Actions*) avec l'URL d'un *Incoming Webhook* Slack.
