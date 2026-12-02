@@ -1,6 +1,6 @@
 # MTH6602 – inscription et classement
 
-Page publique : <https://lab-core.github.io/mth6602-leaderboard/>
+Page publique : <https://lab-core.github.io/realtime-routing-competition/>
 
 ## Fonctionnement
 
