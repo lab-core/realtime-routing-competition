@@ -34,8 +34,12 @@ jobs:
             // SLACK_WEBHOOK_URL holds either an Incoming Webhook URL, or a bot token (xoxb-...)
             // used with chat.postMessage on the channel given by the SLACK_CHANNEL_ID variable.
             const slack = async (text) => {
-              const secret = (process.env.SLACK_WEBHOOK_URL || '').trim()
+              let secret = (process.env.SLACK_WEBHOOK_URL || '').trim()
                 .replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
+              // Tolerate characters pasted before a bot token (e.g. a list number).
+              if (!secret.startsWith('https://') && secret.includes('xox')) {
+                secret = secret.slice(secret.indexOf('xox')).split(/\s/)[0];
+              }
               if (!secret) return;
               let r;
               if (secret.startsWith('https://')) {
