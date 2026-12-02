@@ -10,10 +10,13 @@
     "objective": "total_profit",
     "mode": "fully_online",
     "time_window": 180,
-    "instance_timeout_s": 600,
     "baseline_timeout_s": 10800,
     "cpus": "86-95",
     "jobs": 10,
-    "memory": "16g"
+    "memory": "16g",
+    "decision_cpu_s": 1.0,
+    "first_decision_cpu_s": 10.0,
+    "guard_base_s": 120,
+    "guard_per_request_s": 3
   }
 }
