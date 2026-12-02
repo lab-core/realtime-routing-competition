@@ -57,7 +57,11 @@ jobs:
                   body: JSON.stringify({ channel, text }),
                 });
                 const body = await r.json();
-                if (!body.ok) return core.setFailed(`Slack : ${body.error}`);
+                if (!body.ok) {
+                  // Shape only (type and segment lengths), never the token itself.
+                  const shape = `type ${secret.slice(0, 4)}, segments ${secret.split('-').map((x) => x.length).join('/')}`;
+                  return core.setFailed(`Slack : ${body.error} (${shape})`);
+                }
               } else {
                 // Diagnostic without revealing the secret: only its shape.
                 const shape = `longueur ${secret.length}, ` +
