@@ -34,7 +34,8 @@ jobs:
             // SLACK_WEBHOOK_URL holds either an Incoming Webhook URL, or a bot token (xoxb-...)
             // used with chat.postMessage on the channel given by the SLACK_CHANNEL_ID variable.
             const slack = async (text) => {
-              const secret = (process.env.SLACK_WEBHOOK_URL || '').trim();
+              const secret = (process.env.SLACK_WEBHOOK_URL || '').trim()
+                .replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
               if (!secret) return;
               let r;
               if (secret.startsWith('https://')) {
@@ -54,7 +55,12 @@ jobs:
                 const body = await r.json();
                 if (!body.ok) return core.setFailed(`Slack : ${body.error}`);
               } else {
-                return core.setFailed('SLACK_WEBHOOK_URL : ni une URL https, ni un jeton xox….');
+                // Diagnostic without revealing the secret: only its shape.
+                const shape = `longueur ${secret.length}, ` +
+                  `1er caractère ${/[a-z]/i.test(secret[0]) ? 'lettre' : /\d/.test(secret[0]) ? 'chiffre' : 'autre'}, ` +
+                  `contient « hooks.slack.com » : ${secret.includes('hooks.slack.com')}, ` +
+                  `contient « xox » : ${secret.includes('xox')}, contient « / » : ${secret.includes('/')}`;
+                return core.setFailed(`SLACK_WEBHOOK_URL : ni une URL https, ni un jeton xox… (${shape}).`);
               }
               if (!r.ok) core.setFailed(`Slack a répondu ${r.status}`);
             };
