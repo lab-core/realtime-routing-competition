@@ -1,6 +1,6 @@
 name: Inscription
 
-# Valide une issue d'inscription, l'ajoute à data/teams.json, répond et ferme.
+# Valide une issue d'inscription, l'ajoute à data/<saison>/teams.json, répond et ferme.
 # Utilise uniquement le GITHUB_TOKEN du dépôt (aucun token personnel).
 on:
   issues:
@@ -98,11 +98,9 @@ jobs:
               return;
             }
 
-            const variants = season.variants;
             const entry = {
               team,
               repo: teamRepo,
-              variant: mine ? mine.variant : variants[others.length % variants.length].id,
               issue: issue.number,
               registered_by: author,
               registered_at: mine ? mine.registered_at : new Date().toISOString(),
@@ -115,11 +113,11 @@ jobs:
               content: Buffer.from(JSON.stringify(others, null, 2) + '\n').toString('base64'),
             });
             await reply(
-              `**Inscription acceptée** (${season.title}) : équipe **${team}**, variante **${entry.variant}**.\n\n` +
+              `**Inscription acceptée** (${season.title}) : équipe **${team}**.\n\n` +
               `Dans 15 minutes au plus, votre clé de déploiement apparaîtra sur ${page}#${team}. ` +
               `Ajoutez-la à \`${teamRepo}\` dans *Settings → Deploy keys → Add deploy key*, ` +
               `**sans** cocher « Allow write access ».\n\n---\n\n` +
-              `**Registration accepted** (${season.title_en || season.title}): team **${team}**, variant **${entry.variant}**.\n\n` +
+              `**Registration accepted** (${season.title_en || season.title}): team **${team}**.\n\n` +
               `Within 15 minutes, your deploy key will appear on ${page}?lang=en#${team}. ` +
               `Add it to \`${teamRepo}\` in *Settings → Deploy keys → Add deploy key*, ` +
               `**without** checking "Allow write access".`,
