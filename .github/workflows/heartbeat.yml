@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
+    inputs:
+      test_slack:
+        description: Envoyer un message de test à Slack
+        type: boolean
+        default: false
 
 permissions:
   issues: write
@@ -34,6 +39,12 @@ jobs:
               });
               if (!r.ok) core.warning(`Slack a répondu ${r.status}`);
             };
+
+            if (context.payload.inputs && String(context.payload.inputs.test_slack) === 'true') {
+              if (!process.env.SLACK_WEBHOOK_URL) core.setFailed('Secret SLACK_WEBHOOK_URL absent.');
+              await slack(':test_tube: MTH6602 : test de l’alerte de surveillance de turing.');
+              return;
+            }
 
             let last = null;
             try {
