@@ -60,6 +60,8 @@
   pre { padding: 8px 10px; white-space: pre-wrap; word-break: break-all; margin: 6px 0 0; }
   ol li { margin-bottom: 6px; }
   details summary { cursor: pointer; color: var(--accent); }
+  tr.ref td { color: var(--muted); font-style: italic; }
+  h3 { font-size: 1rem; margin: 0 0 8px; }
 </style>
 </head>
 <body>
@@ -131,7 +133,9 @@
       archived: 'Saison archivée.', closed: 'Les inscriptions sont fermées.',
       noBoard: 'Aucune soumission évaluée pour le moment.',
       noTeams: 'Aucune équipe inscrite pour le moment.',
-      cols: ['#', 'Équipe', 'Score', 'vs Greedy', '% service', 'Soumissions', 'Dernière'],
+      cols: ['#', 'Équipe', 'Regret (%)', '% service', 'Soumissions', 'Dernière', 'État'],
+      metric: 'Regret : écart moyen au profit optimal hors ligne (information complète), en %, sur les mêmes instances cachées pour toutes les équipes. Plus bas est meilleur ; une instance en échec compte pour 100 %.',
+      reference: 'référence', finalTitle: 'Classement final (second jeu caché)', bestOf: 'meilleure soumission',
       teamCols: ['Équipe', 'Statut', 'Clé de déploiement'],
       colon: ' : ', ok: 'connectée', addKey: 'clé à ajouter', pending: 'en préparation', show: 'afficher',
     },
@@ -159,7 +163,9 @@
       deadline: 'deadline', updated: 'leaderboard updated', archive: 'archive', seasons: 'Seasons',
       archived: 'Archived season.', closed: 'Registration is closed.',
       noBoard: 'No submission evaluated yet.', noTeams: 'No team registered yet.',
-      cols: ['#', 'Team', 'Score', 'vs Greedy', '% service', 'Submissions', 'Latest'],
+      cols: ['#', 'Team', 'Regret (%)', '% service', 'Submissions', 'Latest', 'Status'],
+      metric: 'Regret: mean gap to the optimal offline profit (full information), in %, on the same hidden instances for every team. Lower is better; a failed instance counts as 100%.',
+      reference: 'reference', finalTitle: 'Final ranking (second hidden set)', bestOf: 'best submission',
       teamCols: ['Team', 'Status', 'Deploy key'],
       colon: ': ', ok: 'connected', addKey: 'key to add', pending: 'being prepared', show: 'show',
     },
@@ -243,15 +249,31 @@
     closed.textContent = archived ? t('archived') : t('closed');
 
     const cols = t('cols');
-    const entries = (board.entries || []).slice().sort((a, b) => b.score - a.score);
-    document.getElementById('board').innerHTML = entries.length === 0
+    // Teams by regret (lowest first, unscored last), with the reference baselines
+    // interleaved at their own regret.
+    const byRegret = (a, b) => (a.regret ?? Infinity) - (b.regret ?? Infinity);
+    const rows = (board.entries || []).map((e) => ({ ...e, kind: 'team' }))
+      .concat((board.baselines || []).map((b) => ({ ...b, team: `${b.name} (${t('reference')})`, kind: 'ref' })))
+      .sort(byRegret);
+    let rank = 0;
+    const head = `<thead><tr>${cols.map((c, i) => `<th${i >= 2 && i <= 4 ? ' class="num"' : ''}>${c}</th>`).join('')}</tr></thead>`;
+    const body = rows.map((e) => (e.kind === 'ref'
+      ? `<tr class="ref"><td></td><td>${esc(e.team)}</td><td class="num">${fmt(e.regret, 2)}</td>
+           <td class="num">${fmt(e.service)}</td><td></td><td></td><td></td></tr>`
+      : `<tr><td>${e.regret == null ? '' : ++rank}</td><td>${esc(e.team)}</td>
+           <td class="num" title="${t('bestOf')} : ${esc(e.best_tag)}">${fmt(e.regret, 2)}</td>
+           <td class="num">${fmt(e.service)}</td><td class="num">${esc(e.submissions)}</td>
+           <td>${when(e.last_submission)}</td>
+           <td title="${esc(e.last_error || '')}">${esc(e.last_status)}</td></tr>`)).join('');
+    const final = board.final;
+    const finalHtml = final ? `<h3>${t('finalTitle')}</h3><table><thead><tr><th>#</th><th>${cols[1]}</th>
+        <th class="num">${cols[2]}</th><th class="num">${cols[3]}</th></tr></thead><tbody>${
+        final.entries.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.team)}</td>
+        <td class="num">${fmt(e.regret, 2)}</td><td class="num">${fmt(e.service)}</td></tr>`).join('')}
+        </tbody></table>` : '';
+    document.getElementById('board').innerHTML = rows.length === 0
       ? `<p class="empty">${t('noBoard')}</p>`
-      : `<table><thead><tr>${cols.map((c, i) => `<th${i >= 2 && i <= 5 ? ' class="num"' : ''}>${c}</th>`).join('')}
-           </tr></thead><tbody>${entries.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.team)}</td>
-           <td class="num">${fmt(e.score, 2)}</td>
-           <td class="num">${fmt(e.ratio_vs_greedy, 3)}</td><td class="num">${fmt(e.service)}</td>
-           <td class="num">${esc(e.submissions)}</td><td>${when(e.last_submission)}</td></tr>`).join('')}
-           </tbody></table>`;
+      : `${finalHtml}<table>${head}<tbody>${body}</tbody></table><p class="hint">${t('metric')}</p>`;
 
     const st = status.teams || {};
     document.getElementById('teams').innerHTML = teams.length === 0
