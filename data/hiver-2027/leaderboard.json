@@ -1,1 +1,19 @@
-{"updated": null, "entries": []}
+{
+  "updated": "2026-12-02T18:59:11+00:00",
+  "metric": "regret_pct",
+  "objective": "total_profit",
+  "entries": [],
+  "baselines": [
+    {
+      "name": "Greedy",
+      "regret": 12.09,
+      "service": 89.3
+    },
+    {
+      "name": "Consensus",
+      "regret": 34.85,
+      "service": 94.2
+    }
+  ],
+  "final": null
+}
