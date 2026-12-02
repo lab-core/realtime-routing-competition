@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T20:32:49+00:00",
+  "updated": "2026-12-02T20:44:02+00:00",
   "metric": "regret_pct",
   "objective": "total_profit",
   "entries": [],
@@ -10,7 +10,12 @@
       "service": 89.3
     },
     {
-      "name": "Consensus",
+      "name": "Consensus (1 s)",
+      "regret": 17.12,
+      "service": 93.3
+    },
+    {
+      "name": "Consensus (sans limite de temps, indicatif)",
       "regret": 7.53,
       "service": 93.6
     }
