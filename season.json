@@ -11,13 +11,14 @@
     "mode": "fully_online",
     "time_window": 180,
     "baseline_timeout_s": 10800,
-    "cpus": "86-95",
-    "jobs": 10,
     "memory": "16g",
-    "init_cpu_s": 60.0,
-    "decision_cpu_mean_s": 1.0,
-    "decision_cpu_max_s": 1.5,
     "guard_base_s": 120,
-    "guard_per_request_s": 3
+    "guard_per_request_s": 3,
+    "threads": 4,
+    "max_jobs": 12,
+    "max_own_load": 0.5,
+    "max_total_load": 0.8,
+    "init_s": 60.0,
+    "decision_max_s": 1.5
   }
 }
