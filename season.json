@@ -14,8 +14,9 @@
     "cpus": "86-95",
     "jobs": 10,
     "memory": "16g",
-    "decision_cpu_s": 1.0,
-    "first_decision_cpu_s": 10.0,
+    "init_cpu_s": 60.0,
+    "decision_cpu_mean_s": 1.0,
+    "decision_cpu_max_s": 1.5,
     "guard_base_s": 120,
     "guard_per_request_s": 3
   }
