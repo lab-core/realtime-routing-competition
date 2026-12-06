@@ -1,23 +1,42 @@
 {
-  "updated": "2026-12-02T20:44:02+00:00",
+  "updated": "2026-12-06T20:43:07+00:00",
   "metric": "regret_pct",
   "objective": "total_profit",
-  "entries": [],
+  "entries": [
+    {
+      "team": "Equipe-test-bot",
+      "regret": 12.09,
+      "service": 89.3,
+      "cpu_mean": 0.0,
+      "cpu_max": 0.0,
+      "best_tag": "hiver-2027-1",
+      "submissions": 1,
+      "last_submission": "2026-12-06T20:10:03+00:00",
+      "last_status": "ok",
+      "last_error": null
+    }
+  ],
   "baselines": [
     {
       "name": "Greedy",
       "regret": 12.09,
-      "service": 89.3
+      "service": 89.3,
+      "cpu_mean": 0.0,
+      "cpu_max": 0.001
     },
     {
-      "name": "Consensus (1 s)",
-      "regret": 17.12,
-      "service": 93.3
+      "name": "Consensus (1,5 s)",
+      "regret": 7.81,
+      "service": 93.5,
+      "cpu_mean": 0.209,
+      "cpu_max": 0.698
     },
     {
       "name": "Consensus (sans limite de temps, indicatif)",
       "regret": 7.53,
-      "service": 93.6
+      "service": 93.6,
+      "cpu_mean": null,
+      "cpu_max": null
     }
   ],
   "final": null
