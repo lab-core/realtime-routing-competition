@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-06T20:00:03+00:00",
+  "updated": "2026-12-06T20:10:03+00:00",
   "teams": {
     "4": {
       "team": "Equipe-test-bot",
       "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHzj+QoByyCJLzFMUsSRqXYkbw8MOJlkNvxRgGS5DYY5 mth6602-hiver-2027-team-4-read-only",
-      "access": "pending"
+      "access": "ok"
     }
   }
 }
