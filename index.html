@@ -174,6 +174,8 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–');
+  // Percentages with 2 significant digits (12 %, 7.8 %, 0.53 %); the ranking uses the exact value.
+  const pct = (v) => (typeof v === 'number' ? String(Number(v.toPrecision(2))) : '–');
   const cpu = (e) => (e.cpu_mean == null ? '–' : `${fmt(e.cpu_mean, 2)} · ${fmt(e.cpu_max, 2)}`);
 
   function storedLang() {
@@ -259,18 +261,18 @@
     let rank = 0;
     const head = `<thead><tr>${cols.map((c, i) => `<th${i >= 2 && i <= 5 ? ' class="num"' : ''}>${c}</th>`).join('')}</tr></thead>`;
     const body = rows.map((e) => (e.kind === 'ref'
-      ? `<tr class="ref"><td></td><td>${esc(e.team)}</td><td class="num">${fmt(e.regret, 2)}</td>
-           <td class="num">${fmt(e.service)}</td><td class="num">${cpu(e)}</td><td></td><td></td><td></td></tr>`
+      ? `<tr class="ref"><td></td><td>${esc(e.team)}</td><td class="num">${pct(e.regret)}</td>
+           <td class="num">${pct(e.service)}</td><td class="num">${cpu(e)}</td><td></td><td></td><td></td></tr>`
       : `<tr><td>${e.regret == null ? '' : ++rank}</td><td>${esc(e.team)}</td>
-           <td class="num" title="${t('bestOf')} : ${esc(e.best_tag)}">${fmt(e.regret, 2)}</td>
-           <td class="num">${fmt(e.service)}</td><td class="num">${cpu(e)}</td><td class="num">${esc(e.submissions)}</td>
+           <td class="num" title="${t('bestOf')} : ${esc(e.best_tag)}">${pct(e.regret)}</td>
+           <td class="num">${pct(e.service)}</td><td class="num">${cpu(e)}</td><td class="num">${esc(e.submissions)}</td>
            <td>${when(e.last_submission)}</td>
            <td title="${esc(e.last_error || '')}">${esc(e.last_status)}</td></tr>`)).join('');
     const final = board.final;
     const finalHtml = final ? `<h3>${t('finalTitle')}</h3><table><thead><tr><th>#</th><th>${cols[1]}</th>
         <th class="num">${cols[2]}</th><th class="num">${cols[3]}</th><th class="num">${cols[4]}</th></tr></thead><tbody>${
         final.entries.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.team)}</td>
-        <td class="num">${fmt(e.regret, 2)}</td><td class="num">${fmt(e.service)}</td><td class="num">${cpu(e)}</td></tr>`).join('')}
+        <td class="num">${pct(e.regret)}</td><td class="num">${pct(e.service)}</td><td class="num">${cpu(e)}</td></tr>`).join('')}
         </tbody></table>` : '';
     document.getElementById('board').innerHTML = rows.length === 0
       ? `<p class="empty">${t('noBoard')}</p>`
