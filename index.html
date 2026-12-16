@@ -38,7 +38,7 @@
   .scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.85rem; white-space: normal; vertical-align: bottom; }
   td.num, th.num { text-align: right; }
   tr:target { background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .ok { color: var(--ok); font-weight: 600; }
@@ -61,7 +61,17 @@
   ol li { margin-bottom: 6px; }
   details summary { cursor: pointer; color: var(--accent); }
   tr.ref td { color: var(--muted); font-style: italic; }
+  tr.ref td:nth-child(2) { white-space: normal; min-width: 12em; }
   h3 { font-size: 1rem; margin: 0 0 8px; }
+  .strip { display: flex; flex-wrap: wrap; gap: 3px; }
+  tr.has-detail td { border-bottom: 0; padding-bottom: 2px; }
+  tr.detail td { padding-top: 0; white-space: normal; }
+  .cell {
+    display: inline-block; min-width: 2.6em; padding: 1px 3px; border-radius: 3px; cursor: help;
+    font-size: 0.75rem; text-align: center; background: var(--code); color: var(--fg);
+  }
+  .cell.fail { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -80,7 +90,7 @@
   <nav><a href="#classement" data-i18n="board"></a><a href="#equipes" data-i18n="teams"></a><a href="#inscription" data-i18n="register"></a></nav>
 
   <h2 id="classement" data-i18n="board"></h2>
-  <div class="card scroll"><div id="board"></div></div>
+  <div class="card"><div id="board"></div></div>
 
   <h2 id="equipes" data-i18n="teamsLong"></h2>
   <div class="card scroll"><div id="teams"></div></div>
@@ -133,9 +143,14 @@
       archived: 'Saison archivée.', closed: 'Les inscriptions sont fermées.',
       noBoard: 'Aucune soumission évaluée pour le moment.',
       noTeams: 'Aucune équipe inscrite pour le moment.',
-      cols: ['#', 'Équipe', 'Écart à l’optimal (%)', '% service', 'Temps / décision (s), moy. · max', 'Soumissions', 'Dernière', 'État'],
+      cols: ['#', 'Équipe', 'Écart à l’optimal (%)', '% service', 'Temps / décision (s), moy. · max', 'Soumissions', 'Date du résultat'],
       metric: 'Écart à l’optimal : écart moyen au profit optimal hors ligne (information complète, calculé par génération de colonnes, garanti à 1 % près), en %, sur les mêmes instances cachées pour toutes les équipes. Plus bas est meilleur ; une instance en échec compte pour 100 %. Budget de temps sur turing : 1,5 s (temps réel) au plus par décision, avec 4 threads au plus (initialisation dans le constructeur, 60 s au plus) ; au-delà, l’instance est en échec.',
       reference: 'référence', finalTitle: 'Classement final (second jeu caché)', bestOf: 'meilleure soumission',
+      bestOnly: 'Une ligne par équipe : son meilleur résultat ; à égalité, le plus ancien l’emporte. Survolez une case pour le détail de l’instance.',
+      inst: 'Instance', gapWord: 'écart', initWord: 'constructeur', maxWord: 'décision max', meanWord: 'moy.',
+      st: { ok: 'terminée', decision_budget: 'une décision > 1,5 s', init_budget: 'constructeur > 60 s',
+        timeout: 'arrêt de sécurité (durée totale)', killed: 'processus tué (mémoire)', crash: 'plantage',
+        missing: 'aucun résultat' },
       teamCols: ['Équipe', 'Statut', 'Clé de déploiement'],
       colon: ' : ', ok: 'connectée', addKey: 'clé à ajouter', pending: 'en préparation', show: 'afficher',
     },
@@ -163,9 +178,14 @@
       deadline: 'deadline', updated: 'leaderboard updated', archive: 'archive', seasons: 'Seasons',
       archived: 'Archived season.', closed: 'Registration is closed.',
       noBoard: 'No submission evaluated yet.', noTeams: 'No team registered yet.',
-      cols: ['#', 'Team', 'Gap to optimal (%)', '% service', 'Time / decision (s), mean · max', 'Submissions', 'Latest', 'Status'],
+      cols: ['#', 'Team', 'Gap to optimal (%)', '% service', 'Time / decision (s), mean · max', 'Submissions', 'Result date'],
       metric: 'Gap to optimal: mean gap to the optimal offline profit (full information, computed by column generation, certified within 1%), in %, on the same hidden instances for every team. Lower is better; a failed instance counts as 100%. Time budget on turing: at most 1.5 s (wall-clock) per decision, with at most 4 threads (initialization in the constructor, 60 s at most); beyond that, the instance fails.',
       reference: 'reference', finalTitle: 'Final ranking (second hidden set)', bestOf: 'best submission',
+      bestOnly: 'One row per team: its best result; on a tie, the earlier one wins. Hover a cell for the instance details.',
+      inst: 'Instance', gapWord: 'gap', initWord: 'constructor', maxWord: 'max decision', meanWord: 'mean',
+      st: { ok: 'finished', decision_budget: 'a decision > 1.5 s', init_budget: 'constructor > 60 s',
+        timeout: 'safety-net stop (total time)', killed: 'process killed (memory)', crash: 'crash',
+        missing: 'no result' },
       teamCols: ['Team', 'Status', 'Deploy key'],
       colon: ': ', ok: 'connected', addKey: 'key to add', pending: 'being prepared', show: 'show',
     },
@@ -176,6 +196,27 @@
   const fmt = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–');
   // Percentages with 2 significant digits (12 %, 7.8 %, 0.53 %); the ranking uses the exact value.
   const pct = (v) => (typeof v === 'number' ? String(Number(v.toPrecision(2))) : '–');
+  // Per-instance cells: the gap when the run finished within the budget, else a letter.
+  const CODE = { decision_budget: 'D', init_budget: 'C', timeout: 'T', killed: 'M', crash: 'X', missing: '?' };
+  const secs = (v, d) => (typeof v === 'number' ? `${fmt(v, d)} s` : '–');
+  const cellTitle = (d, i) => {
+    const parts = [`${t('inst')} ${i + 1}${t('colon')}${t('st')[d.status] || d.status}`
+      + (d.exception ? ` (${d.exception})` : '')];
+    if (d.status === 'ok') parts.push(`${t('gapWord')} ${pct(d.gap)} %`);
+    if (d.max != null) {
+      parts.push(`${t('initWord')} ${secs(d.init, 1)}`, `${t('maxWord')} ${secs(d.max, 2)}`,
+        `${t('meanWord')} ${secs(d.mean, 2)}`);
+    }
+    return parts.join(' · ');
+  };
+  const strip = (list) => (list && list.length ? `<span class="strip">${list.map((d, i) => (d.status === 'ok'
+    ? `<span class="cell" title="${esc(cellTitle(d, i))}">${pct(d.gap)}</span>`
+    : `<span class="cell fail" title="${esc(cellTitle(d, i))}">${CODE[d.status] || '?'}</span>`)).join('')}</span>` : '–');
+  // The cells go on a second line under the team, so the table stays narrow.
+  const detail = (e, span) => (e.instances
+    ? `<tr class="detail"><td></td><td colspan="${span}">${strip(e.instances)}</td></tr>` : '');
+  const legend = () => `<p class="hint legend">${Object.entries(CODE)
+    .map(([k, c]) => `<span><span class="cell fail">${c}</span> ${t('st')[k]}</span>`).join('')}</p>`;
   const cpu = (e) => (e.cpu_mean == null ? '–' : `${fmt(e.cpu_mean, 2)} · ${fmt(e.cpu_max, 2)}`);
 
   function storedLang() {
@@ -190,6 +231,8 @@
   if (!TEXT[lang]) lang = 'fr';
 
   const t = (key) => TEXT[lang][key];
+  const day = (iso) => (iso ? new Date(iso).toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-CA',
+    { dateStyle: 'medium' }) : '–');
   const when = (iso) => (iso ? new Date(iso).toLocaleString(lang === 'fr' ? 'fr-CA' : 'en-CA',
     { dateStyle: 'long', timeStyle: 'short' }) : '–');
   // season.json gives French titles; English ones are optional (title_en).
@@ -254,7 +297,9 @@
     const cols = t('cols');
     // Teams by regret (lowest first, unscored last), with the reference baselines
     // interleaved at their own regret.
-    const byRegret = (a, b) => (a.regret ?? Infinity) - (b.regret ?? Infinity);
+    // Ties go to the earlier result (first_seen); baselines have none and come after.
+    const byRegret = (a, b) => ((a.regret ?? Infinity) - (b.regret ?? Infinity))
+      || String(a.first_seen ?? '~').localeCompare(String(b.first_seen ?? '~'));
     const rows = (board.entries || []).map((e) => ({ ...e, kind: 'team' }))
       .concat((board.baselines || []).map((b) => ({ ...b, team: `${b.name} (${t('reference')})`, kind: 'ref' })))
       .sort(byRegret);
@@ -262,21 +307,20 @@
     const head = `<thead><tr>${cols.map((c, i) => `<th${i >= 2 && i <= 5 ? ' class="num"' : ''}>${c}</th>`).join('')}</tr></thead>`;
     const body = rows.map((e) => (e.kind === 'ref'
       ? `<tr class="ref"><td></td><td>${esc(e.team)}</td><td class="num">${pct(e.regret)}</td>
-           <td class="num">${pct(e.service)}</td><td class="num">${cpu(e)}</td><td></td><td></td><td></td></tr>`
-      : `<tr><td>${e.regret == null ? '' : ++rank}</td><td>${esc(e.team)}</td>
-           <td class="num" title="${t('bestOf')} : ${esc(e.best_tag)}">${pct(e.regret)}</td>
+           <td class="num">${pct(e.service)}</td><td class="num">${cpu(e)}</td><td></td><td></td></tr>`
+      : `<tr${e.instances ? ' class="has-detail"' : ''}><td>${e.regret == null ? '' : ++rank}</td><td>${esc(e.team)}</td>
+           <td class="num" title="${t('bestOf')}${t('colon')}${esc(e.tag || '–')}">${pct(e.regret)}</td>
            <td class="num">${pct(e.service)}</td><td class="num">${cpu(e)}</td><td class="num">${esc(e.submissions)}</td>
-           <td>${when(e.last_submission)}</td>
-           <td title="${esc(e.last_error || '')}">${esc(e.last_status)}</td></tr>`)).join('');
+           <td title="${when(e.first_seen)}">${day(e.first_seen)}</td></tr>${detail(e, 6)}`)).join('');
     const final = board.final;
-    const finalHtml = final ? `<h3>${t('finalTitle')}</h3><table><thead><tr><th>#</th><th>${cols[1]}</th>
+    const finalHtml = final ? `<h3>${t('finalTitle')}</h3><div class="scroll"><table><thead><tr><th>#</th><th>${cols[1]}</th>
         <th class="num">${cols[2]}</th><th class="num">${cols[3]}</th><th class="num">${cols[4]}</th></tr></thead><tbody>${
-        final.entries.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.team)}</td>
-        <td class="num">${pct(e.regret)}</td><td class="num">${pct(e.service)}</td><td class="num">${cpu(e)}</td></tr>`).join('')}
-        </tbody></table>` : '';
+        final.entries.map((e, i) => `<tr${e.instances ? ' class="has-detail"' : ''}><td>${i + 1}</td><td>${esc(e.team)}</td>
+        <td class="num">${pct(e.regret)}</td><td class="num">${pct(e.service)}</td><td class="num">${cpu(e)}</td></tr>${detail(e, 4)}`).join('')}
+        </tbody></table></div>` : '';
     document.getElementById('board').innerHTML = rows.length === 0
       ? `<p class="empty">${t('noBoard')}</p>`
-      : `${finalHtml}<table>${head}<tbody>${body}</tbody></table><p class="hint">${t('metric')}</p>`;
+      : `${finalHtml}<div class="scroll"><table>${head}<tbody>${body}</tbody></table></div><p class="hint">${t('bestOnly')}</p>${legend()}<p class="hint">${t('metric')}</p>`;
 
     const st = status.teams || {};
     document.getElementById('teams').innerHTML = teams.length === 0
