@@ -126,8 +126,12 @@
           ses coéquipiers.</li>
         <li>Il remplit le formulaire ci-dessous : une issue GitHub préremplie s'ouvre, il la soumet.</li>
         <li>Dans 15 minutes au plus, la clé de déploiement de l'équipe apparaît dans le tableau
-          « Équipes inscrites ». Ajoutez-la dans <em>Settings → Deploy keys</em> du dépôt,
-          <strong>en lecture seule</strong>.</li>
+          « Équipes inscrites ». Ajoutez-la dans <em>Settings → Deploy keys</em> du dépôt
+          en cochant <strong>Allow write access</strong> : turing y pousse, pour chaque
+          soumission, une branche <code>evaluation/…</code> avec votre rapport privé, et une
+          pull request s'ouvre. Pour que ce soit une pull request plutôt qu'une issue, cochez
+          aussi <em>Settings → Actions → General → Allow GitHub Actions to create and approve
+          pull requests</em>.</li>
         <li>Pour soumettre, poussez un tag <code>{s}-&lt;n&gt;</code>, par exemple
           <code>git tag {s}-1 &amp;&amp; git push origin {s}-1</code>. Seul le dossier
           <code>competition/{s}/</code> est évalué, <strong>une fois par jour au plus</strong> : la
@@ -163,7 +167,11 @@
           teammates.</li>
         <li>They fill in the form below: a pre-filled GitHub issue opens, and they submit it.</li>
         <li>Within 15 minutes, the team's deploy key appears in the “Registered teams” table. Add
-          it in the repository's <em>Settings → Deploy keys</em>, <strong>read-only</strong>.</li>
+          it in the repository's <em>Settings → Deploy keys</em>, checking <strong>Allow write
+          access</strong>: for each submission, turing pushes a branch <code>evaluation/…</code>
+          with your private report, and a pull request opens. For a pull request rather than an
+          issue, also check <em>Settings → Actions → General → Allow GitHub Actions to create and
+          approve pull requests</em>.</li>
         <li>To submit, push a tag <code>{s}-&lt;n&gt;</code>, for example
           <code>git tag {s}-1 &amp;&amp; git push origin {s}-1</code>. Only the folder
           <code>competition/{s}/</code> is evaluated, <strong>at most once a day</strong>: the first

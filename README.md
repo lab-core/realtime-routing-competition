@@ -12,8 +12,8 @@ Page publique : <https://lab-core.github.io/realtime-routing-competition/>
 | Turing évalue les tags `<saison>-<n>` (une fois par jour au plus) sur les instances cachées et publie les scores | `poly-bot-math` sur turing (cron) | `data/<saison>/leaderboard.json` |
 
 Aucun token personnel : l'Action utilise le `GITHUB_TOKEN` du dépôt, et turing utilise
-la clé SSH de `poly-bot-math` (pousser ici) et une clé de déploiement en lecture seule
-par équipe (lire son dépôt privé).
+la clé SSH de `poly-bot-math` (pousser ici) et une clé de déploiement
+par équipe (lire ses tags et y pousser les branches `evaluation/…` des rapports privés).
 
 `teams.json` est écrit uniquement par l'Action, `status.json` et `leaderboard.json`
 uniquement par turing, pour éviter les conflits.
