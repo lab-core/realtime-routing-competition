@@ -1,4 +1,10 @@
 {
-  "updated": "2026-12-06T20:10:03+00:00",
-  "teams": {}
+  "updated": "2026-12-19T14:40:02+00:00",
+  "teams": {
+    "6": {
+      "team": "PipelineTest",
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA7vg9yzTB8+q+0mDKvUyJBTLslAtuUzTsSf3UI81c9f mth6602-hiver-2027-team-6",
+      "access": "pending"
+    }
+  }
 }
