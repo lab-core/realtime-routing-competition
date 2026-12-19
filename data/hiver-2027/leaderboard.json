@@ -1,8 +1,71 @@
 {
-  "updated": "2026-12-18T22:06:05+00:00",
+  "updated": "2026-12-19T16:30:22+00:00",
   "metric": "regret_pct",
   "objective": "total_profit",
-  "entries": [],
+  "entries": [
+    {
+      "team": "PipelineTest",
+      "regret": 100.0,
+      "service": null,
+      "cpu_mean": null,
+      "cpu_max": null,
+      "tag": "hiver-2027-1",
+      "first_seen": "2026-12-19T16:30:02+00:00",
+      "submissions": 1,
+      "instances": [
+        {
+          "gap": 100.0,
+          "status": "crash",
+          "exception": "NotImplementedError"
+        },
+        {
+          "gap": 100.0,
+          "status": "crash",
+          "exception": "NotImplementedError"
+        },
+        {
+          "gap": 100.0,
+          "status": "crash",
+          "exception": "NotImplementedError"
+        },
+        {
+          "gap": 100.0,
+          "status": "crash",
+          "exception": "NotImplementedError"
+        },
+        {
+          "gap": 100.0,
+          "status": "crash",
+          "exception": "NotImplementedError"
+        },
+        {
+          "gap": 100.0,
+          "status": "crash",
+          "exception": "NotImplementedError"
+        },
+        {
+          "gap": 100.0,
+          "status": "crash",
+          "exception": "NotImplementedError"
+        },
+        {
+          "gap": 100.0,
+          "status": "crash",
+          "exception": "NotImplementedError"
+        },
+        {
+          "gap": 100.0,
+          "status": "crash",
+          "exception": "NotImplementedError"
+        },
+        {
+          "gap": 100.0,
+          "status": "crash",
+          "exception": "NotImplementedError"
+        }
+      ]
+    }
+  ],
   "baselines": [
     {
       "name": "Greedy",
