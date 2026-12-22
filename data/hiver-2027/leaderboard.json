@@ -1,67 +1,87 @@
 {
-  "updated": "2026-12-21T14:50:21+00:00",
+  "updated": "2026-12-22T16:20:24+00:00",
   "metric": "regret_pct",
   "objective": "total_profit",
   "entries": [
     {
       "team": "PipelineTest",
-      "regret": 100.0,
-      "service": null,
-      "cpu_mean": null,
-      "cpu_max": null,
-      "tag": "hiver-2027-1",
-      "first_seen": "2026-12-19T16:30:02+00:00",
-      "submissions": 2,
+      "regret": 12.23,
+      "service": 90.3,
+      "cpu_mean": 0.0,
+      "cpu_max": 0.002,
+      "tag": "hiver-2027-4",
+      "first_seen": "2026-12-22T16:20:03+00:00",
+      "submissions": 3,
       "instances": [
         {
-          "gap": 100.0,
-          "status": "crash",
-          "exception": "NotImplementedError"
+          "gap": 11.41,
+          "init": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "status": "ok"
         },
         {
-          "gap": 100.0,
-          "status": "crash",
-          "exception": "NotImplementedError"
+          "gap": 17.45,
+          "init": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "status": "ok"
         },
         {
-          "gap": 100.0,
-          "status": "crash",
-          "exception": "NotImplementedError"
+          "gap": 9.08,
+          "init": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "status": "ok"
         },
         {
-          "gap": 100.0,
-          "status": "crash",
-          "exception": "NotImplementedError"
+          "gap": 13.26,
+          "init": 0.0,
+          "max": 0.002,
+          "mean": 0.0,
+          "status": "ok"
         },
         {
-          "gap": 100.0,
-          "status": "crash",
-          "exception": "NotImplementedError"
+          "gap": 10.03,
+          "init": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "status": "ok"
         },
         {
-          "gap": 100.0,
-          "status": "crash",
-          "exception": "NotImplementedError"
+          "gap": 8.59,
+          "init": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "status": "ok"
         },
         {
-          "gap": 100.0,
-          "status": "crash",
-          "exception": "NotImplementedError"
+          "gap": 16.1,
+          "init": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "status": "ok"
         },
         {
-          "gap": 100.0,
-          "status": "crash",
-          "exception": "NotImplementedError"
+          "gap": 9.97,
+          "init": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "status": "ok"
         },
         {
-          "gap": 100.0,
-          "status": "crash",
-          "exception": "NotImplementedError"
+          "gap": 15.8,
+          "init": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "status": "ok"
         },
         {
-          "gap": 100.0,
-          "status": "crash",
-          "exception": "NotImplementedError"
+          "gap": 10.62,
+          "init": 0.0,
+          "max": 0.0,
+          "mean": 0.0,
+          "status": "ok"
         }
       ]
     }
