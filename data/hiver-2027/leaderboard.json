@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T21:50:25+00:00",
+  "updated": "2026-12-22T22:10:24+00:00",
   "metric": "regret_pct",
   "objective": "total_profit",
   "entries": [
@@ -11,7 +11,7 @@
       "cpu_max": 0.002,
       "tag": "hiver-2027-4",
       "first_seen": "2026-12-22T16:20:03+00:00",
-      "submissions": 9,
+      "submissions": 10,
       "instances": [
         {
           "gap": 11.41,
