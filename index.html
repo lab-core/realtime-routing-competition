@@ -136,7 +136,13 @@
           <code>git tag {s}-1 &amp;&amp; git push origin {s}-1</code>. Seul le dossier
           <code>competition/{s}/</code> est évalué, <strong>une fois par jour au plus</strong> : la
           première nouvelle soumission vue dans la journée (heure de Montréal). Une soumission compte
-          si turing a vu son tag avant l'échéance.</li>`,
+          si turing a vu son tag avant l'échéance.</li>
+        <li>La politique tourne dans un processus séparé, qui ne reçoit que les requêtes déjà
+          publiées et l'état des véhicules ; le simulateur rejoue et vérifie ses décisions.
+          Lire les fichiers d'instance ou les requêtes futures par un autre moyen, accéder au
+          simulateur ou tenter de modifier l'évaluation ou ses résultats est de la
+          <strong>tricherie</strong>. Les soumissions dont l'écart est anormalement faible sont
+          revues à la main.</li>`,
       pseudo: "Pseudonyme d'équipe",
       pseudoHint: '3 à 24 caractères : lettres, chiffres, « - », « _ ». Visible publiquement.',
       repo: "Dépôt privé de l'équipe", repoPlaceholder: 'mon-compte/mth6602-equipe',
@@ -176,7 +182,12 @@
           <code>git tag {s}-1 &amp;&amp; git push origin {s}-1</code>. Only the folder
           <code>competition/{s}/</code> is evaluated, <strong>at most once a day</strong>: the first
           new submission seen that day (Montréal time). A submission counts if turing has seen its
-          tag before the deadline.</li>`,
+          tag before the deadline.</li>
+        <li>The policy runs in a separate process that only receives the requests released so
+          far and the state of the vehicles; the simulator replays and checks its decisions.
+          Reading the instance files or the future requests by other means, reaching into the
+          simulator or trying to alter the evaluation or its results is <strong>cheating</strong>.
+          Submissions with a suspiciously small gap are reviewed by hand.</li>`,
       pseudo: 'Team name',
       pseudoHint: '3 to 24 characters: letters, digits, “-”, “_”. Shown publicly.',
       repo: "Team's private repository", repoPlaceholder: 'my-account/mth6602-team',
