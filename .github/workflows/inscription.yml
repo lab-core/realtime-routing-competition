@@ -116,9 +116,13 @@ jobs:
               `**Inscription acceptée** (${season.title}) : équipe **${team}**.\n\n` +
               `Dans 15 minutes au plus, votre clé de déploiement apparaîtra sur ${page}#${team}. ` +
               `Ajoutez-la à \`${teamRepo}\` dans *Settings → Deploy keys → Add deploy key*, ` +
-              `**sans** cocher « Allow write access ».\n\n---\n\n` +
+              `en **cochant** « Allow write access » (turing y poussera vos rapports privés). ` +
+              `Cochez aussi *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*, ` +
+              `pour que chaque rapport ouvre une pull request (sinon, une issue).\n\n---\n\n` +
               `**Registration accepted** (${season.title_en || season.title}): team **${team}**.\n\n` +
               `Within 15 minutes, your deploy key will appear on ${page}?lang=en#${team}. ` +
               `Add it to \`${teamRepo}\` in *Settings → Deploy keys → Add deploy key*, ` +
-              `**without** checking "Allow write access".`,
+              `**checking** "Allow write access" (turing will push your private reports there). ` +
+              `Also check *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*, ` +
+              `so that each report opens a pull request (otherwise, an issue).`,
               ['inscription', 'inscrite'], 'closed');

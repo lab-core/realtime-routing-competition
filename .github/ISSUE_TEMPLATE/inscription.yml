@@ -32,5 +32,5 @@ body:
       options:
         - label: Le dépôt est privé. / The repository is private.
           required: true
-        - label: J'ajouterai la clé de déploiement (lecture seule) affichée sur la page. / I will add the read-only deploy key shown on the page.
+        - label: J'ajouterai la clé de déploiement affichée sur la page, en cochant « Allow write access ». / I will add the deploy key shown on the page, checking "Allow write access".
           required: true
